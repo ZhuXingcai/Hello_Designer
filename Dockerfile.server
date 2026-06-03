@@ -1,0 +1,25 @@
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Copy root package files
+COPY package.json package-lock.json ./
+COPY server/package.json ./server/
+COPY shared/ ./shared/
+
+# Install dependencies
+RUN npm install --workspace=server --include-workspace-root
+
+# Copy server source
+COPY server/ ./server/
+COPY drizzle.config.ts ./
+
+# Build TypeScript
+RUN npm run build --workspace=server
+
+# Create uploads directory
+RUN mkdir -p /app/server/uploads
+
+# Run migrations and start
+EXPOSE 3000
+CMD ["sh", "-c", "npx drizzle-kit migrate && node server/dist/index.js"]
