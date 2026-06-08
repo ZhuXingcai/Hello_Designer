@@ -32,7 +32,38 @@ Questions to answer:
 
 <!-- Patterns that must always be used -->
 
-(To be filled by the team)
+### Convention: Keep backend typecheck and production emit separate
+
+**What**:
+
+- `npm run typecheck --workspace=server` must run `tsc --noEmit`.
+- `npm run build:server` must emit production files through `server/tsconfig.build.json`.
+- The production entrypoint must be `server/dist/index.js`, matching `npm run start --workspace=server`.
+
+**Why**: `server/tsconfig.json` intentionally keeps `noEmit: true` for development typecheck. Reusing it for production build makes `npm run build:server` report success without creating `server/dist/index.js`.
+
+**Build contract**:
+
+```json
+{
+  "scripts": {
+    "build": "node scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node scripts/prepare-dist.mjs",
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/index.js"
+  }
+}
+```
+
+**Verification**:
+
+```bash
+npm run build:server
+test -f server/dist/index.js
+npm run typecheck --workspace=server
+npm run start --workspace=server
+```
+
+On Windows PowerShell, use `Test-Path server/dist/index.js` instead of `test -f`.
 
 ---
 
