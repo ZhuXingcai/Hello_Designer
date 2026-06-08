@@ -73,3 +73,37 @@
 ### Next Steps
 
 - None - task complete
+
+
+## Session 3: 修复后端生产构建输出
+
+**Date**: 2026-06-08
+**Task**: 修复后端生产构建输出
+**Package**: design-terminology-clipboard-client
+**Branch**: `main`
+
+### Summary
+
+修复 issue #2：拆分 server typecheck 与生产 emit，新增 tsconfig.build.json 和 dist 整理脚本，使 npm run build:server 产出 server/dist/index.js；PR #17 已合并，main CI 通过。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `0ba663a` | (see git log) |
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
