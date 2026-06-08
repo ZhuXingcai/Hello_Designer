@@ -6,6 +6,11 @@ import type { WeekSummaryResponse } from '../../../shared/types.js';
 
 const router = Router();
 
+type TopKeywordRow = {
+  keyword: string;
+  count: number;
+};
+
 /**
  * GET /api/summary/:weekId
  * Returns week summary statistics: total images, total keywords, and top 5 terms.
@@ -48,7 +53,7 @@ router.get('/:weekId', async (req: Request, res: Response, next: NextFunction) =
     const termsFound = keywordCountResult?.count ?? 0;
 
     // 4. Aggregate keywords by text, count occurrences, sort desc by count, then alphabetical, take top 5
-    const topKeywords = await db
+    const topKeywords: TopKeywordRow[] = await db
       .select({
         keyword: keywords.text,
         count: count().as('keyword_count'),

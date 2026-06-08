@@ -7,6 +7,8 @@ import type { WeekDataResponse, NoteData } from '../../../shared/types.js';
 
 const router = Router();
 
+type WeekNoteRecord = typeof schema.notes.$inferSelect;
+
 /**
  * GET /api/weeks/:weekId
  *
@@ -56,7 +58,7 @@ router.get('/:weekId', async (req, res, next) => {
     });
 
     // Query all notes for this week
-    const weekNotes = await db.query.notes.findMany({
+    const weekNotes: WeekNoteRecord[] = await db.query.notes.findMany({
       where: eq(schema.notes.weekId, weekRecord.id),
       orderBy: (notes: any, { asc }: any) => [asc(notes.sortOrder)],
     });
