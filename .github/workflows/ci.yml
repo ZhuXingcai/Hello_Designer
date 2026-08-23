@@ -41,3 +41,6 @@ jobs:
 
       - name: Build server
         run: npm run build:server
+
+      - name: Build server Docker image
+        run: docker build -f Dockerfile.server -t design-terminology-clipboard-server:ci .

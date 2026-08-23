@@ -65,6 +65,27 @@ npm run start --workspace=server
 
 On Windows PowerShell, use `Test-Path server/dist/index.js` instead of `test -f`.
 
+### Convention: Keep the Docker backend entrypoint explicit
+
+**What**:
+
+- `Dockerfile.server` must start the compiled server through `server/scripts/docker-start.sh`.
+- The Docker runtime entrypoint must remain `node server/dist/index.js` when launched from the repository root inside the image.
+- `USE_MOCK=true` is the only Docker startup path that skips `drizzle-kit migrate`; real database mode runs migrations before the server starts.
+- Shell scripts copied into Alpine images must keep LF line endings.
+
+**Why**: Docker starts from the repository root, while `npm run start --workspace=server` starts from `server/`. Keeping the container entrypoint explicit prevents path drift and allows backend-only smoke tests to bypass PostgreSQL intentionally.
+
+**Verification**:
+
+```bash
+docker build -f Dockerfile.server .
+docker run --rm -p 3000:3000 -e USE_MOCK=true -e AI_PROVIDER=mock <image-id>
+curl http://localhost:3000/api/health
+```
+
+CI must also include a backend Docker image build step so pull requests catch Dockerfile regressions even when local Docker is unavailable.
+
 ---
 
 ## Testing Requirements

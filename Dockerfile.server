@@ -22,4 +22,4 @@ RUN mkdir -p /app/server/uploads
 
 # Run migrations and start
 EXPOSE 3000
-CMD ["sh", "-c", "npx drizzle-kit migrate && node server/dist/index.js"]
+CMD ["sh", "server/scripts/docker-start.sh"]

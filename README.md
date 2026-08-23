@@ -2,6 +2,8 @@
 
 Weekly-organized design terminology clipboard web application.
 
+For a new development machine or agent, start with [AGENT_ONBOARDING.md](./AGENT_ONBOARDING.md).
+
 ## Development
 
 Install dependencies:
@@ -33,7 +35,43 @@ npm run build:client
 npm run build:server
 ```
 
-The server build is currently a known failing check and is tracked in the GitHub issue backlog.
+All three commands are expected to pass before a pull request is opened.
+
+## Docker
+
+Build the backend image:
+
+```bash
+docker build -f Dockerfile.server .
+```
+
+Run the full local stack:
+
+```bash
+docker compose up --build
+```
+
+The compose backend uses PostgreSQL from the `db` service:
+
+```text
+DATABASE_URL=postgresql://postgres:postgres@db:5432/design_clipboard
+PORT=3000
+AI_PROVIDER=mock
+```
+
+On startup, the backend container runs `drizzle-kit migrate` before launching `node server/dist/index.js`. Set `USE_MOCK=true` only for backend-only smoke tests that intentionally bypass PostgreSQL and migrations.
+
+For a backend-only container smoke test without PostgreSQL, run the image with mock mode:
+
+```bash
+docker run --rm -p 3000:3000 -e USE_MOCK=true -e AI_PROVIDER=mock <image-id>
+```
+
+Then verify:
+
+```bash
+curl http://localhost:3000/api/health
+```
 
 ## GitHub Workflow
 
